@@ -76,6 +76,22 @@ sudo systemctl start wg-quick@cascade
 3. Если не помогло, попробуй другой сайт для маскировки. Поменяй `SNI=` в начале `/usr/local/bin/cascade`
    (например, на `www.samsung.com` или `dl.google.com`) и снова выполни `cascade install <IP>`.
 
+### Суточная диагностика каскада
+
+На RU-сервере запусти из каталога репозитория, подставив IPv4 зарубежного VPS. Нужен `netcat-openbsd`.
+
+```bash
+sudo systemd-run --unit=cascade-probe /bin/bash "$PWD/cascade-probe.sh" IP_ЗАРУБЕЖНОГО_VPS /root/cascade-probe.tsv
+```
+
+Скрипт работает 24 часа даже после выхода из SSH. Каждые 2 минуты он сравнивает 1, 4 и 8 TCP-попыток, повторяет проверки с фиксированных исходных портов и проверяет HTTPS через Xray.
+
+```bash
+sudo bash cascade-probe.sh --summary /root/cascade-probe.tsv
+```
+
+Сводку можно смотреть во время сбора. Для повторного запуска укажи новый файл журнала.
+
 ## Почему XHTTP, а не обычный VLESS+Reality (TCP+vision)
 
 С TCP+vision каждое соединение пользователя открывает отдельное TLS-соединение до зарубежного сервера.
